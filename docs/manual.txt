@@ -16,6 +16,13 @@ Copycat is a sound analyser. Play a sound through it and it estimates the note, 
 # Limits
 - These are estimates. The cutoff is only accurate within about a factor of 2, and detune is rough. It works best on a single clean sound, not on a full mix.
 
+# About and updates
+- The About & Support window has two buttons for updates and the source code.
+- Open Studio 87 Gear Updater: opens Studio 87 Gear Updater to check this plugin for updates. Nothing is sent anywhere. If it is not installed, the GitHub page opens instead and a one-line note tells you so.
+- Open on GitHub: opens this plugin's home page on GitHub in your browser. Nothing is sent by the plugin.
+- Get Studio 87 Gear Updater from github.com/SpeakingColors/gearupdater/releases.
+- These two buttons are part of the designed window (the interactive mockup). In this version of the plugin the About & Support button opens the Ko-fi page directly, so use the links above by hand.
+
 # Recommendations
 - Analyse one note or one chord at a time, with no reverb and no other instruments.
 - Use the result as a starting point and match it by ear in your synth.
