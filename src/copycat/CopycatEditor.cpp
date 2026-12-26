@@ -1,6 +1,8 @@
 // Copycat window, built from docs/mockup/copycat.html: header, capture bar, five views (Sound, Synth guess, Envelope & filter,
 // EQ curve, Recipes), estimates panel and level meter. Fixed aspect ratio, resizable from every corner and edge, wood cheeks.
 // Original / Copy buttons play through the output (Rebuild synth in src/core/RebuildSynth.h). Not built yet: presets, settings.
+#include "S87Ui.h"
+#include "BrandHead.h"
 #include "Copycat.h"
 #include <catui/CatLookAndFeel.h>
 #include <catui/RenderGate.h>
@@ -11,10 +13,10 @@ namespace {
 using juce::Colour; using juce::Rectangle; using juce::Graphics; using juce::String;
 const Colour kBg(0xff101114), kPanel(0xff17181c), kEdge(0xff2c2e35), kText(0xffe8e6e1), kDim(0xff8c909a), kGold(0xffffd100),
              kTeal(0xff3fd9c0), kPink(0xffff4fa8), kPurple(0xffa97bff);
-constexpr int kCheek = 30, kContentW = 1140, kBaseW = kContentW + 2 * kCheek, kBaseH = 780;
+constexpr int kCheek = 30, kContentW = 1140, kBaseW = kContentW + 2 * kCheek, kBaseH = 758;
 
-juce::Font mono(float h, bool bold = false) { return juce::Font(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(), h, bold ? juce::Font::bold : juce::Font::plain)); }
-juce::Font sans(float h, bool bold = false) { return juce::Font(juce::FontOptions(h, bold ? juce::Font::bold : juce::Font::plain)); }
+juce::Font mono(float h) { return s87::numbers(h); }
+juce::Font sans(float h, bool bold = false) { return s87::words(h, bold); }
 
 String noteOf(double hz)
 {
@@ -220,7 +222,7 @@ public:
         g.fillAll(Colour(0xff060608)); g.setColour(kEdge); g.drawRect(getLocalBounds(), 1);
         auto a = getLocalBounds().reduced(8, 10);
         for (int db = 0; db >= -54; db -= 6) { const float y = (float) a.getY() + (float) (-db) / 54.f * (float) a.getHeight(); g.setColour(juce::Colours::white.withAlpha(0.08f)); g.drawHorizontalLine((int) y, (float) a.getX(), (float) a.getRight()); g.setColour(db == 0 ? kGold : kPurple); g.setFont(mono(11.f)); g.drawText(String(db), a.getCentreX() - 20, (int) y - 7, 40, 14, juce::Justification::centred); }
-        auto bar = [&](float v, float x) { const float db = juce::Decibels::gainToDecibels(v, -60.f); const float h = juce::jlimit(0.f, 1.f, (db + 54.f) / 54.f) * (float) a.getHeight(); g.setColour(db > -1.f ? kPink : (db > -9.f ? kPurple : kTeal)); g.fillRect(x, (float) a.getBottom() - h, 16.f, h); };
+        auto bar = [&](float v, float x) { const float db = juce::Decibels::gainToDecibels(v, -60.f); s87::levelBar(g, { x, (float) a.getY(), 16.f, (float) a.getHeight() }, db, -54.f); };
         bar(l, (float) a.getX() + 6); bar(r, (float) a.getRight() - 22);
         g.setColour(kDim); g.setFont(mono(11.f)); g.drawText("L", a.getX() + 6, getHeight() - 14, 16, 12, juce::Justification::centred); g.drawText("R", a.getRight() - 22, getHeight() - 14, 16, 12, juce::Justification::centred);
     }
@@ -317,7 +319,7 @@ private:
     {
         g.fillAll(kBg);
         // header
-        catui::drawCatHead(g, { 22, 14, 60, 56 }, kText, kBg);
+        drawBrandHead(g, { 22, 12, 62, 62 });
         g.setColour(kText); g.setFont(sans(38.f, true)); g.drawText("COPYCAT", 96, 8, 300, 46, juce::Justification::left);
         g.setColour(kGold); g.setFont(sans(14.f, true)); g.drawText("STUDIO 87", 98, 52, 200, 20, juce::Justification::left);
         g.setColour(kEdge); g.drawHorizontalLine(84, 14.f, (float) kContentW - 14);
@@ -345,9 +347,6 @@ private:
         // hint line and footer
         g.setColour(kPanel); g.fillRoundedRectangle(hintArea.toFloat(), 4.f); g.setColour(kEdge); g.drawRoundedRectangle(hintArea.toFloat(), 4.f, 1.f);
         g.setColour(kGold); g.setFont(mono(13.f)); g.drawText(hint, hintArea.reduced(12, 0), juce::Justification::centredLeft);
-        g.setColour(kEdge); g.drawHorizontalLine(756, 14.f, (float) kContentW - 14);
-        g.setColour(kText); g.setFont(sans(13.f, true)); g.drawText("STUDIO 87", 14, 758, 100, 20, juce::Justification::left);
-        g.setColour(kDim); g.setFont(sans(13.f)); g.drawText("COPYCAT   WINDOW " + String(juce::roundToInt(scale() * 100)) + " %", 100, 758, 400, 20, juce::Justification::left);
     }
 };
 }
